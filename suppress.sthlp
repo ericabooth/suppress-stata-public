@@ -46,17 +46,18 @@ count in {it:countvar} (for example, the output of {help contract} or
 {title:Description}
 
 {pstd}
-{cmd:suppress} automates the disclosure-control step that stands between a
+{cmd:suppress} automates the disclosure-control step that comes between a
 tabulation and its public release.  It applies two rules.  {bf:Primary}
 suppression blanks any cell whose count is at least 1 but below
 {cmd:threshold()}, because a small cell is itself a disclosure.
-{bf:Complementary} suppression (optional) closes the arithmetic back door:
-if a group's total is published, a reader can subtract the visible cells and
+{bf:Complementary} suppression (optional) deals with a second route to
+disclosure, subtraction: if a group's total is published, a reader can subtract the visible cells and
 may pin down a hidden value (always so with one blanked cell, and also, for
 example, when two blanks under threshold 5 sum to 2, so both are 1).
 {cmd:suppress} then blanks the next-smallest unsuppressed cell in that group,
-repeating the check until no hidden small cell can be deduced.  Groups that
-cannot be protected draw a warning rather than silent failure.
+repeating the check until no hidden small cell can be deduced.  For groups
+that cannot be protected, {cmd:suppress} prints a warning instead of failing
+silently.
 
 {pstd}
 The command never alters {it:countvar} itself.  It reports what it found and
@@ -74,8 +75,8 @@ suppressed: by default an empty cell reveals no individual (see
 {it:Remarks}).  {it:#} must be a positive integer.  Non-integer (weighted)
 counts are accepted, but the rule is applied as written: a count below 1,
 such as 0.6, is {it:not} suppressed, and the deduction check used by
-{cmd:complementary} reasons in whole counts, so its verdicts are
-approximate for weighted tables.{p_end}
+{cmd:complementary} assumes whole counts, so its results are approximate
+for weighted tables.{p_end}
 
 {phang}{cmd:by(}{it:varlist}{cmd:)} defines the groups whose published
 totals must not reveal a suppressed cell; typically the column (or row)
@@ -98,8 +99,8 @@ is 0.  A group with no eligible cell left (a single cell, or only zeros
 besides the suppressed ones) cannot be protected; {cmd:suppress} warns and
 counts it in {cmd:r(n_unprotected)}.  Without {cmd:complementary}, the same
 test marks such groups {it:AT RISK} in the report.  With {cmd:threshold(2)}
-the mark {cmd:"<2"} already shows a primary cell is 1, so only a lone blank
-draws a complement.{p_end}
+the mark {cmd:"<2"} already shows a primary cell is 1, so only a group with
+a lone blank gets a complementary cell.{p_end}
 
 {phang}{cmd:generate(}{it:newvar}{cmd:)} creates a numeric copy of
 {it:countvar} with every suppressed cell set to missing.  Outside the
@@ -114,7 +115,7 @@ sample.{p_end}
 the count for visible cells, {cmd:"<}{it:#}{cmd:"} for primary cells, and
 {cmd:"*"} for complementary cells.  Printing {cmd:"<}{it:#}{cmd:"} on a
 complementary cell would be false (its count is not below the threshold),
-so the two kinds carry different marks; footnote both in the released
+so the two kinds get different marks; footnote both in the released
 table.{p_end}
 
 
@@ -122,7 +123,7 @@ table.{p_end}
 {title:Remarks}
 
 {pstd}
-{bf:Why zeros are left alone.}  A zero cell says no one in the group has the
+{bf:Why zeros are left alone.}  A zero cell shows that no one in the group has the
 characteristic, which identifies no individual, so it is not
 primary-suppressed.  A zero is also never chosen as a complementary cell.
 Blanking it gives no cover: the hidden cells would sum to the small cell's
@@ -136,8 +137,8 @@ as a complement and reported the group as protected.){p_end}
 
 {pstd}
 {bf:The single-blank trap.}  The most common disclosure error in a published
-table is one suppressed cell against a visible total: the blank is not
-hidden, it is defined, equal to the total minus the visible cells.  Running
+table is one suppressed cell against a visible total: anyone can compute the
+blank as the total minus the visible cells.  Running
 {cmd:suppress} with {cmd:by()} and {cmd:complementary} is the automated
 audit for exactly this.  Without {cmd:complementary}, the report still
 flags every group left with a lone blank as {it:AT RISK}.{p_end}
@@ -145,7 +146,7 @@ flags every group left with a lone blank as {it:AT RISK}.{p_end}
 {pstd}
 {bf:Rates and denominators.}  This command suppresses counts.  For rates,
 suppress the numerator and denominator counts first and show a rate only
-where both survive; a denominator rule such as "no rate on fewer than 30"
+where neither is suppressed; a denominator rule such as "no rate on fewer than 30"
 is a second {cmd:suppress} run with {cmd:threshold(30)} on the
 denominator.{p_end}
 
