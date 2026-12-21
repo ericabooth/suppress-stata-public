@@ -200,6 +200,18 @@ privacy addresses.{p_end}
 {phang2}{cmd:. generate n_pub2 = n if f_col == 0 & f_row == 0}{p_end}
 
 
+{title:Companion book}
+
+{pstd}
+{cmd:suppress} is used in Chapter 14 of:{p_end}
+
+{phang}
+Booth, E. A., and E. Teas.  January 2027.
+{it:Applied Program Evaluation Using Stata: A Practical Workflow from Data to}
+{it:Deliverables}.  Austin, TX: Applied Evidence Press.
+{browse "https://ericabooth.github.io/applied-evaluation-stata/"}{p_end}
+
+
 {title:Author}
 
 {pstd}

@@ -106,6 +106,14 @@ suppress countvar [if] [in], threshold(#) [by(varlist) generate(newvar)
   PROTECTED and counted in `r(n_unprotected)`. Without `complementary`, the
   same test now determines which groups are AT RISK.
 
+## Companion book
+
+`suppress` is used in Chapter 14 of:
+
+Booth, E. A., and E. Teas. January 2027. *Applied Program Evaluation Using Stata:
+A Practical Workflow from Data to Deliverables*. Austin, TX: Applied Evidence Press.
+<https://ericabooth.github.io/applied-evaluation-stata/>
+
 ## License
 
 MIT. Copyright (c) 2026 Eric A. Booth. See `LICENSE`.
