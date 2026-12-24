@@ -31,7 +31,7 @@ file discusses the edge cases).
 From GitHub:
 
 ```stata
-net install suppress, from("https://raw.githubusercontent.com/ericabooth/suppress-stata-public/main/") replace force
+net install suppress, from("https://raw.githubusercontent.com/ericabooth/suppress-stata-public/main/") replace
 help suppress
 ```
 
