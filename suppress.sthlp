@@ -132,8 +132,7 @@ the small cell is the rest.  In the nlsw88 example below, Mining has a
 college-grad count of 0 and a non-grad count of 4; the industry total of 4
 reveals both, so {cmd:suppress} reports Mining as {it:NOT PROTECTED}.  For
 such a group, suppress the group total itself, merge the group with a
-neighbor, or raise the level of aggregation.  (Version 0.1.0 used the zero
-as a complement and reported the group as protected.){p_end}
+neighbor, or raise the level of aggregation.{p_end}
 
 {pstd}
 {bf:The single-blank trap.}  The most common disclosure error in a published

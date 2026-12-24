@@ -90,21 +90,14 @@ suppress countvar [if] [in], threshold(#) [by(varlist) generate(newvar)
 
 ## Changes
 
-- **0.1.2 (2026-11-09):** `gens()` prints float counts without storage
-  noise (0.6, not .6000000238). The help and README now say how
-  non-integer (weighted) counts are handled. The test battery finds the
-  package folder itself and puts it first on the adopath.
-- **0.1.1 (2026-11-09):** a group is reported as protected only when no
-  hidden primary cell can be deduced from the group total. 0.1.0 stopped
-  adding complementary cells as soon as a group had two blanks, so two
-  blanks summing to 2 (both must be 1), or a blank of 1 next to a
-  complement of 5 under threshold 5, were reported as protected. 0.1.0 also
-  chose zero cells as complements; a blanked zero hides nothing, so groups
-  such as Mining in the help example (cells 4 and 0) were reported as
-  protected when the total revealed both cells. Zeros are no longer
-  complements, and a group with nothing else to blank is reported as NOT
-  PROTECTED and counted in `r(n_unprotected)`. Without `complementary`, the
-  same test now determines which groups are AT RISK.
+- **0.1.2** (2026-11-09): `gens()` prints counts without extra digits. The help
+  file and README cover non-integer (weighted) counts.
+- **0.1.1** (2026-11-09): a group is reported as protected only when no hidden
+  primary cell can be deduced from the group total. A zero is not used as a
+  complement, and a group with nothing else to blank is reported as NOT
+  PROTECTED and counted in `r(n_unprotected)`. Without `complementary`, the same
+  test determines which groups are AT RISK. Rerun tables made with 0.1.0.
+- **0.1.0** (2026-07-06): first release.
 
 ## Companion book
 

@@ -1,10 +1,11 @@
 *! version 0.1.2  09nov2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! suppress: primary and complementary small-cell suppression for
 *!           public-release tables (long-form cell datasets)
-*! 0.1.1: a group counts as protected only when no hidden primary cell can be
-*!        deduced from the group total; zero cells are never complements.
-*! 0.1.2: gens() shows float counts without storage noise (0.6, not
-*!        .6000000238).
+* 0.1.2  09nov2026  gens() prints counts without extra digits
+* 0.1.1  09nov2026  a group counts as protected only when no hidden primary cell
+*                   can be deduced from the group total; a zero cell is never a
+*                   complement
+* 0.1.0  06jul2026  first release
 *  version 16.0 is sufficient: no features newer than 16 are used.
 program define suppress, rclass
     version 16.0
