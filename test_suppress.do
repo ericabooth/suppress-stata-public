@@ -352,7 +352,7 @@ assert `r_np' == 1
 assert f == 1 in 2
 assert p[1] == ".6" & p[2] == "<5"
 assert p[3] == "40" & p[4] == "7.5"
-* zero-cell complement guard (medium finding, fixed in 0.1.1): 3, 0, 20
+* zero-cell complement guard: 3, 0, 20
 clear
 input g n
 1 3
