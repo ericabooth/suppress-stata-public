@@ -1,14 +1,13 @@
 v 3
-d suppress. Small-cell suppression for public-release tables.
+d suppress: suppress small cells in tables for public release
 d
-d suppress blanks table cells whose counts fall below a
-d disclosure threshold (primary suppression) and, on request,
-d blanks the next-smallest cell in each group so that published
-d group totals cannot reveal a hidden value by subtraction
-d (complementary suppression). Each run protects one set of totals. It works on plain long-form
-d datasets with one observation per table cell, such as the
-d output of contract or collapse, and writes publication-ready
-d numeric, flag, and string copies of the counts.
+d suppress blanks the cells of a table whose counts are below a disclosure
+d threshold (primary suppression) and, on request, blanks a further cell
+d in a group so that a published group total cannot reveal a hidden value
+d by subtraction (complementary suppression). Each run protects one set of
+d totals. It works on datasets with one observation per table cell, such
+d as the output of contract or collapse, and writes numeric, flag, and
+d string copies of the counts.
 d
 d Requires: Stata 16.0 or later. No other dependencies.
 d
