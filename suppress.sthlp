@@ -83,8 +83,9 @@ totals must not reveal a suppressed cell; typically the column (or row)
 identifier of the table, for example {cmd:by(industry)} or
 {cmd:by(county year)}.  When {cmd:by()} is omitted, the whole sample is
 treated as one group.  Cells with missing {cmd:by()} values are excluded
-from the sample, so a pre-computed total row coded as missing is left
-untouched.{p_end}
+from the sample, so {cmd:suppress} does not check a pre-computed total row
+coded as missing, and that row is blank in the {cmd:generate()} and
+{cmd:gens()} copies.  Fill it in yourself before release.{p_end}
 
 {phang}{cmd:complementary} turns on complementary suppression.  Within each
 group, while the published total still lets a reader deduce a
