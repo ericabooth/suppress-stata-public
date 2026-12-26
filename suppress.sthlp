@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.1.3  2026-12-27}{...}
+{* *! version 0.1.4  2026-12-27}{...}
 {viewerjumpto "Syntax" "suppress##syntax"}{...}
 {viewerjumpto "Description" "suppress##description"}{...}
 {viewerjumpto "Options" "suppress##options"}{...}
@@ -98,8 +98,8 @@ assumed to know the marks: each primary cell lies between 1 and {it:#}-1 and
 each complementary cell is at least {it:#}.  A group is {it:protected} when
 every hidden primary cell still has at least two possible values for such a
 reader.  Zero
-cells are never used as complements, because blanking a zero hides nothing:
-the hidden cells then sum to less than {it:#}, which shows the blanked zero
+cells are never used as complements, because blanking a zero beside a lone small
+cell hides nothing: the hidden cells then sum to less than {it:#}, which shows the blanked zero
 is 0.  A group with no eligible cell left (a single cell, or only zeros
 besides the suppressed ones) cannot be protected; {cmd:suppress} warns and
 counts it in {cmd:r(n_unprotected)}.  Without {cmd:complementary}, the same

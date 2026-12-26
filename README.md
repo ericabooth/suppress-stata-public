@@ -95,6 +95,7 @@ suppress countvar [if] [in], threshold(#) [by(varlist) generate(newvar)
 
 ## Changes
 
+- **0.1.4** (2026-12-27): the report prints group labels character by character.
 - **0.1.3** (2026-12-27): `flag()` leaves existing value labels as they are, and
   the sort order of the data is kept. The help file and README describe what
   the check covers in a two-way table.

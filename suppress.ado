@@ -1,6 +1,7 @@
-*! version 0.1.3  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
+*! version 0.1.4  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! suppress: primary and complementary small-cell suppression for
 *!           public-release tables (long-form cell datasets)
+* 0.1.4  27dec2026  the report prints group labels character by character
 * 0.1.3  27dec2026  flag() leaves existing value labels as they are; the sort
 *                   order is kept
 * 0.1.2  09nov2026  gens() prints counts without extra digits
@@ -90,17 +91,18 @@ program define suppress, rclass sortpreserve
             local sep ""
             foreach v of local by {
                 capture confirm string variable `v'
-                if !_rc local piece = `v'[`f']
+                if !_rc mata: st_local("piece", st_sdata(`f', "`v'"))
                 else {
                     local pval = `v'[`f']
                     capture local piece : label (`v') `pval'
                     if _rc local piece "`pval'"
                 }
-                local lab `"`lab'`sep'`piece'"'
+                mata: st_local("lab", st_local("lab") + st_local("sep") + st_local("piece"))
                 local sep " / "
             }
         }
-        local lab_`g' = usubstr(`"`lab'"', 1, 25)
+        * shown in quotes below: a left quote prints as an apostrophe
+        mata: st_local("lab_`g'", subinstr(subinstr(usubstr(st_local("lab"), 1, 25), char(96), "'"), char(34) + "'", char(34) + " '"))
 
         qui count if `gid' == `g'
         local nc_`g' = r(N)
@@ -126,7 +128,7 @@ program define suppress, rclass sortpreserve
             if `nc_`g'' < 2 {
                 local stat_`g' "NOT PROTECTED"
                 local ++nunprot
-                di as txt `"warning: group {bf:`lab_`g''} has a suppressed cell but only `nc_`g'' cell; its published total would reveal the hidden value and no complementary cell exists"'
+                di as txt `"warning: group {bf:`macval(lab_`g')'} has a suppressed cell but only `nc_`g'' cell; its published total would reveal the hidden value and no complementary cell exists"'
             }
             else {
                 _suppress_exposed `countvar' `gid' `prim' `comp' `g' `k'
@@ -135,7 +137,7 @@ program define suppress, rclass sortpreserve
                     if r(N) == 0 {
                         local stat_`g' "NOT PROTECTED"
                         local ++nunprot
-                        di as txt `"warning: group {bf:`lab_`g''} cannot be protected: the group total still reveals a suppressed cell and no unsuppressed cell of at least the threshold is left to blank"'
+                        di as txt `"warning: group {bf:`macval(lab_`g')'} cannot be protected: the group total still reveals a suppressed cell and no unsuppressed cell of at least the threshold is left to blank"'
                         continue, break
                     }
                     su `countvar' if `gid' == `g' & !`prim' & !`comp' ///
@@ -176,7 +178,7 @@ program define suppress, rclass sortpreserve
             local ++hidden
             continue
         }
-        di as txt %-27s `"`lab_`g''"' as res %7.0f `nc_`g'' ///
+        di as txt %-27s `"`macval(lab_`g')'"' as res %7.0f `nc_`g'' ///
             %9.0f `np_`g'' %8.0f `nk_`g'' as txt "  `stat_`g''"
     }
     if `hidden' > 0 ///
