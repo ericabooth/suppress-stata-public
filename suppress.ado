@@ -1,13 +1,15 @@
-*! version 0.1.2  09nov2026  Eric A. Booth, Sr Researcher, Texas 2036
+*! version 0.1.3  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! suppress: primary and complementary small-cell suppression for
 *!           public-release tables (long-form cell datasets)
+* 0.1.3  27dec2026  flag() leaves existing value labels as they are; the sort
+*                   order is kept
 * 0.1.2  09nov2026  gens() prints counts without extra digits
 * 0.1.1  09nov2026  a group counts as protected only when no hidden primary cell
 *                   can be deduced from the group total; a zero cell is never a
 *                   complement
 * 0.1.0  06jul2026  first release
 *  version 16.0 is sufficient: no features newer than 16 are used.
-program define suppress, rclass
+program define suppress, rclass sortpreserve
     version 16.0
     syntax varname(numeric) [if] [in],           ///
         THREShold(numlist max=1 integer >=1)     ///
@@ -195,9 +197,18 @@ program define suppress, rclass
         qui gen byte `flag' = 0 if `touse'
         qui replace `flag' = 1 if `prim'
         qui replace `flag' = 2 if `comp'
-        label define `flag' 0 "not suppressed" 1 "primary" ///
-            2 "complementary", replace
-        label values `flag' `flag'
+        * a value label named like the new variable may exist already and
+        * belong to another variable, so take the first free name
+        local vl `flag'
+        local j 0
+        capture label list `vl'
+        while !_rc {
+            local ++j
+            local vl = usubstr("`flag'", 1, 28) + "_`j'"
+            capture label list `vl'
+        }
+        label define `vl' 0 "not suppressed" 1 "primary" 2 "complementary"
+        label values `flag' `vl'
         label variable `flag' "suppression flag (threshold `k')"
     }
     if "`gens'" != "" {
@@ -209,7 +220,7 @@ program define suppress, rclass
         if "`:type `countvar''" == "float" local gfmt "%9.0g"
         qui replace `gens' = strofreal(`countvar', "`gfmt'") ///
             if `touse' & !`prim' & !`comp'
-        qui replace `gens' = strofreal(`countvar', "%12.0g") ///
+        qui replace `gens' = strofreal(`countvar', "%21.0g") ///
             if `touse' & !`prim' & !`comp' & `countvar' == floor(`countvar')
         qui replace `gens' = "<`k'" if `prim'
         qui replace `gens' = "*" if `comp'

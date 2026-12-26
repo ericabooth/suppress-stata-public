@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.1.2  2026-11-09}{...}
+{* *! version 0.1.3  2026-12-27}{...}
 {viewerjumpto "Syntax" "suppress##syntax"}{...}
 {viewerjumpto "Description" "suppress##description"}{...}
 {viewerjumpto "Options" "suppress##options"}{...}
@@ -47,7 +47,7 @@ count in {it:countvar} (for example, the output of {help contract} or
 
 {pstd}
 {cmd:suppress} automates the disclosure-control step that comes between a
-tabulation and its public release.  It applies two rules.  {bf:Primary}
+tabulation and its public release.  {bf:Primary}
 suppression blanks any cell whose count is at least 1 but below
 {cmd:threshold()}, because a small cell is itself a disclosure.
 {bf:Complementary} suppression (optional) deals with a second route to
@@ -55,7 +55,9 @@ disclosure, subtraction: if a group's total is published, a reader can subtract 
 may pin down a hidden value (always so with one blanked cell, and also, for
 example, when two blanks under threshold 5 sum to 2, so both are 1).
 {cmd:suppress} then blanks the next-smallest unsuppressed cell in that group,
-repeating the check until no hidden small cell can be deduced.  For groups
+repeating the check until no hidden small cell can be deduced from that group's
+total, the visible cells, and the marks (see {it:Limits} under
+{help suppress##remarks:Remarks} for what this check does not cover).  For groups
 that cannot be protected, {cmd:suppress} prints a warning instead of failing
 silently.
 
@@ -76,7 +78,8 @@ suppressed: by default an empty cell reveals no individual (see
 counts are accepted, but the rule is applied as written: a count below 1,
 such as 0.6, is {it:not} suppressed, and the deduction check used by
 {cmd:complementary} assumes whole counts, so its results are approximate
-for weighted tables.{p_end}
+for weighted tables.  Cells with a missing count are excluded from the
+check.{p_end}
 
 {phang}{cmd:by(}{it:varlist}{cmd:)} defines the groups whose published
 totals must not reveal a suppressed cell; typically the column (or row)
@@ -91,9 +94,10 @@ coded as missing, and that row is blank in the {cmd:generate()} and
 group, while the published total still lets a reader deduce a
 primary-suppressed cell, the unsuppressed cell with the smallest count of at
 least {it:#} is also suppressed (ties broken by data order).  The reader is
-assumed to know the rule: each primary cell lies between 1 and {it:#}-1 and
+assumed to know the marks: each primary cell lies between 1 and {it:#}-1 and
 each complementary cell is at least {it:#}.  A group is {it:protected} when
-every hidden primary cell still has at least two possible values.  Zero
+every hidden primary cell still has at least two possible values for such a
+reader.  Zero
 cells are never used as complements, because blanking a zero hides nothing:
 the hidden cells then sum to less than {it:#}, which shows the blanked zero
 is 0.  A group with no eligible cell left (a single cell, or only zeros
@@ -110,14 +114,15 @@ slip into a release.{p_end}
 
 {phang}{cmd:flag(}{it:newvar}{cmd:)} creates a labeled byte variable:
 0 = not suppressed, 1 = primary, 2 = complementary; missing outside the
-sample.{p_end}
+sample.  The value label has the name of the variable, or, if a label with that
+name exists, the name followed by a number.{p_end}
 
 {phang}{cmd:gens(}{it:newvar}{cmd:)} creates a publication-ready string:
 the count for visible cells, {cmd:"<}{it:#}{cmd:"} for primary cells, and
 {cmd:"*"} for complementary cells.  Printing {cmd:"<}{it:#}{cmd:"} on a
 complementary cell would be false (its count is not below the threshold),
-so the two kinds get different marks; footnote both in the released
-table.{p_end}
+so primary and complementary cells get different marks; footnote both in the
+released table.{p_end}
 
 
 {marker remarks}{...}
@@ -151,11 +156,28 @@ is a second {cmd:suppress} run with {cmd:threshold(30)} on the
 denominator.{p_end}
 
 {pstd}
-{bf:Limits.}  {cmd:suppress} protects one grouping dimension per run.  A
-two-way table with both row and column totals published needs both
-directions checked: run once with {cmd:by(}{it:colvar}{cmd:)} and once with
-{cmd:by(}{it:rowvar}{cmd:)}, and blank the union.  Suppression guards a
-single table; many overlapping releases from the same microdata can still
+{bf:Limits.}  {cmd:suppress} protects one grouping dimension per run.  If you
+publish a two-way table, publish either the row totals or the column totals and
+run {cmd:suppress} with {cmd:by()} set to that dimension.  With both sets of
+totals, one run per direction and the union of the blanks is a necessary step
+but does {it:not} protect the table.  A cell blanked to protect a column can be
+the only blank in its row; the row total then reveals it, and the column total
+reveals the small cell.  A reader can also combine rows and columns when every
+line has two or more blanks.  Before you publish both sets of totals, use
+software that solves the whole table, such as the R package {cmd:sdcTable} or
+tau-ARGUS.{p_end}
+
+{pstd}
+The check assumes a reader who knows the threshold and the marks.  A reader who
+also knows that the complementary cell is the smallest eligible one can
+sometimes deduce more.  With threshold 5 and cells 4, 9, and 10, the cells 4 and
+9 are blanked and sum to 13; the hidden complementary cell cannot be larger than
+the visible 10, so the small cell is 3 or 4, and with cells 4, 9, and 9 it must
+be 4.  If your readers know the method, also blank a larger cell in the
+group.{p_end}
+
+{pstd}
+Suppression guards a single table; many overlapping releases from the same microdata can still
 be combined by a determined analyst, which is the problem differential
 privacy addresses.{p_end}
 
@@ -194,10 +216,15 @@ privacy addresses.{p_end}
 {phang2}{cmd:. suppress n, threshold(5) by(industry) complementary}{p_end}
 {phang2}{cmd:. display r(n_primary) " primary + " r(n_complementary) " complementary cells hidden"}{p_end}
 
-{pstd}Check a two-way table in both directions and blank the union:{p_end}
+{pstd}Find the blanks that each direction of a two-way table needs, and list
+any row or column with a lone blank.  An empty list does not show that the table is
+safe with both sets of totals (see {it:Limits}):{p_end}
 {phang2}{cmd:. suppress n, threshold(5) by(industry) complementary flag(f_col)}{p_end}
 {phang2}{cmd:. suppress n, threshold(5) by(collgrad) complementary flag(f_row)}{p_end}
 {phang2}{cmd:. generate n_pub2 = n if f_col == 0 & f_row == 0}{p_end}
+{phang2}{cmd:. bysort industry: egen col_blanks = total(missing(n_pub2))}{p_end}
+{phang2}{cmd:. bysort collgrad: egen row_blanks = total(missing(n_pub2))}{p_end}
+{phang2}{cmd:. list collgrad industry if missing(n_pub2) & (col_blanks == 1 | row_blanks == 1)}{p_end}
 
 
 {title:Companion book}

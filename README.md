@@ -13,13 +13,13 @@ blanks every cell with a count of at least 1 but below the threshold, and
 any group whose total would let a reader deduce a blanked cell (a lone
 blank, or blanks whose sum reveals their values, such as two blanks summing to 2
 under threshold 5), re-checking until no hidden small cell can be deduced
-and warning about groups that cannot be protected.
+from the group total, and warning about groups that cannot be protected.
 
 The command works on plain long-form datasets, one observation per table
 cell with the count in a variable, which is what `contract` or `collapse`
 produce. It never changes the raw counts. It prints a per-group report,
-returns the suppression counts in `r()`, and on request writes three kinds
-of output variables: a numeric copy with suppressed cells set to missing, a
+returns the suppression counts in `r()`, and on request writes
+output variables: a numeric copy with suppressed cells set to missing, a
 0/1/2 audit flag, and a publication-ready string that shows `<5`-style
 markers for primary cells and `*` for complementary ones. Zero cells are
 not suppressed, since an empty cell identifies no one, and they are never
@@ -75,10 +75,15 @@ suppress countvar [if] [in], threshold(#) [by(varlist) generate(newvar)
 
 ## Notes and limits
 
-- One grouping dimension is protected per run. For a two-way table with
-  both row and column totals published, run once with `by(colvar)`, once
-  with `by(rowvar)`, and blank the union of the flags (example in the help
-  file).
+- One grouping dimension is protected per run. For a two-way table, publish
+  either the row totals or the column totals. If both are published, one run
+  in each direction and the union of the blanks do not protect the table: a
+  cell blanked to protect a column can be the only blank in its row, and the
+  row total then reveals it. Use software that solves the whole table, such
+  as the R package `sdcTable` or tau-ARGUS.
+- The check assumes a reader who knows the threshold and the marks. A reader
+  who also knows that the complementary cell is the smallest eligible one can
+  sometimes deduce more; the help file gives an example.
 - Suppression protects a single table. Many overlapping releases from the
   same microdata can still be combined by a determined analyst; that is the
   problem differential privacy addresses.
@@ -90,6 +95,9 @@ suppress countvar [if] [in], threshold(#) [by(varlist) generate(newvar)
 
 ## Changes
 
+- **0.1.3** (2026-12-27): `flag()` leaves existing value labels as they are, and
+  the sort order of the data is kept. The help file and README describe what
+  the check covers in a two-way table.
 - **0.1.2** (2026-11-09): `gens()` prints counts without extra digits. The help
   file and README cover non-integer (weighted) counts.
 - **0.1.1** (2026-11-09): a group is reported as protected only when no hidden
