@@ -4,10 +4,11 @@ d
 d suppress blanks the cells of a table whose counts are below a disclosure
 d threshold (primary suppression) and, on request, blanks a further cell
 d in a group so that a published group total cannot reveal a hidden value
-d by subtraction (complementary suppression). Each run protects one set of
-d totals. It works on datasets with one observation per table cell, such
-d as the output of contract or collapse, and writes numeric, flag, and
-d string copies of the counts.
+d by subtraction (complementary suppression). It names the groups that
+d cannot be protected in this way. Each run protects one set of totals. It
+d works on datasets with one observation per table cell, such as the
+d output of contract or collapse. The original counts are not changed; the
+d results go to new variables: a numeric copy, a flag, and a text copy.
 d
 d Requires: Stata 16.0 or later. No other dependencies.
 d
